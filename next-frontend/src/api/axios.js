@@ -27,7 +27,7 @@ api.interceptors.request.use((config) => {
   // Route publik — tidak perlu token sama sekali
   const isPublicRoute =
     config.url === '/auth/member-login' ||
-    config.url === '/members' && config.method === 'post' ||
+    (config.url === '/members' && config.method === 'post') ||
     config.url?.startsWith('/auth/forgot-password') ||
     config.url?.startsWith('/auth/reset-password');
 

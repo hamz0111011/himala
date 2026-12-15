@@ -24,7 +24,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { full_name, email, phone, region, password, confirm_password, job_title } = body;
+    const { full_name, email, phone, region, campus, password, confirm_password, job_title } = body;
 
     if (!full_name || !email || !password) {
       return Response.json({ message: 'Nama, email, dan password wajib diisi.' }, { status: 400 });
@@ -45,10 +45,10 @@ export async function POST(request) {
 
     // Status default adalah 'pending' — harus diaktifkan oleh admin sebelum bisa login
     const result = await pool.query(
-      `INSERT INTO members (full_name, email, phone, region, password_hash, job_title, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'pending')
+      `INSERT INTO members (full_name, email, phone, region, campus, password_hash, job_title, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')
        RETURNING id, full_name, email, status, created_at`,
-      [full_name, email, phone || null, region || null, password_hash, job_title || null]
+      [full_name, email, phone || null, region || null, campus || null, password_hash, job_title || null]
     );
 
     return Response.json(

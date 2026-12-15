@@ -61,8 +61,8 @@ export default function MemberDashboard() {
       }
     }
     fetchProfile();
-    api.get('/settings').then(res => setSettings(res.data)).catch(() => {});
-    api.get('/news?limit=50').then(res => setMyNews(res.data.data || [])).catch(() => {});
+    api.get('/settings').then(res => setSettings(res.data)).catch(() => { });
+    api.get('/news?limit=50').then(res => setMyNews(res.data.data || [])).catch(() => { });
   }, [member, memberLogout, navigate]);
 
   async function handleNewsSubmit(e) {
@@ -277,8 +277,8 @@ export default function MemberDashboard() {
                 onMouseLeave={e => e.currentTarget.style.opacity = 0}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/>
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
                 </svg>
                 {profile.photo_url ? 'Ganti Foto' : 'Tambah Foto'}
               </div>
@@ -308,8 +308,8 @@ export default function MemberDashboard() {
                 }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/>
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
                 </svg>
               </button>
             )}
@@ -374,7 +374,7 @@ export default function MemberDashboard() {
           )}
 
           <h3 style={{ margin: '6px 0 5px' }}>{profile.full_name}</h3>
-          <p style={{ color: 'var(--primary)', fontWeight: 'bold', margin: '0' }}>{profile.job_title || 'Anggota'}</p>
+          <p style={{ color: 'var(--primary)', fontWeight: 'bold', margin: '0', textTransform: 'uppercase' }}>{profile.job_title || 'Anggota'}</p>
           {profile.period_year && (
             <p style={{ color: '#666', fontSize: '0.9rem', margin: '5px 0 0' }}>Periode: {profile.period_year}</p>
           )}
@@ -397,6 +397,9 @@ export default function MemberDashboard() {
             <div style={{ color: '#666', fontWeight: 'bold' }}>Wilayah</div>
             <div>{profile.region || '-'}</div>
 
+            <div style={{ color: '#666', fontWeight: 'bold' }}>Asal Kampus</div>
+            <div>{profile.campus || '-'}</div>
+
             <div style={{ color: '#666', fontWeight: 'bold' }}>Terdaftar Sejak</div>
             <div>{new Date(profile.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
           </div>
@@ -416,7 +419,7 @@ export default function MemberDashboard() {
         style={{ background: '#fff', borderRadius: '16px', padding: '30px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', marginTop: '24px' }}
       >
         <h3 style={{ borderBottom: '2px solid #eee', paddingBottom: '10px', marginBottom: '24px', fontSize: '20px', fontWeight: '700' }}>
-          🪪 Kartu Tanda Anggota
+          Kartu Tanda Anggota
         </h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginBottom: '24px' }}>
           Kartu identitas digital Anda sebagai anggota resmi. Unduh dalam format PDF untuk dicetak atau disimpan.

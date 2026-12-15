@@ -16,7 +16,7 @@ export async function GET(request) {
 
   try {
     const result = await pool.query(
-      `SELECT id, full_name, email, phone, region, status, photo_url, job_title, additional_info, period_year, can_manage_news, created_at
+      `SELECT id, full_name, email, phone, region, campus, status, photo_url, job_title, additional_info, period_year, can_manage_news, created_at
        FROM members WHERE id = $1`,
       [member.id]
     );
@@ -66,7 +66,7 @@ export async function PATCH(request) {
 
     const result = await pool.query(
       `UPDATE members SET photo_url = $1 WHERE id = $2
-       RETURNING id, full_name, email, phone, region, status, photo_url, job_title, additional_info, period_year, created_at`,
+       RETURNING id, full_name, email, phone, region, campus, status, photo_url, job_title, additional_info, period_year, created_at`,
       [photo_url, member.id]
     );
 

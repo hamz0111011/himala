@@ -16,6 +16,18 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
+// ─── MIGRATION ENDPOINT (hapus setelah dipakai sekali) ────────────────────────
+const pool = require('./db');
+app.get('/api/run-migration', async (req, res) => {
+  try {
+    await pool.query(`ALTER TABLE members ADD COLUMN IF NOT EXISTS campus VARCHAR(200);`);
+    res.json({ success: true, message: 'Kolom campus berhasil ditambahkan.' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+// ─────────────────────────────────────────────────────────────────────────────
+
 app.use('/api/auth', authRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/members', membersRoutes);

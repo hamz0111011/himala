@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-mo
 import {
   FiMail, FiLock, FiLogIn, FiEye, FiEyeOff,
   FiUser, FiPhone, FiMapPin, FiBriefcase, FiCheckCircle,
-  FiArrowRight, FiUserPlus,
+  FiArrowRight, FiUserPlus, FiBook,
 } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
@@ -222,7 +222,67 @@ function LoginForm({ onSwitchTab }) {
 }
 
 // ─── Register Form ────────────────────────────────────────────────────────────
-const emptyForm = { full_name: '', email: '', phone: '', region: '', job_title: '', password: '', confirm_password: '' };
+const emptyForm = { full_name: '', email: '', phone: '', region: '', job_title: '', campus: '', password: '', confirm_password: '' };
+
+const CAMPUS_LIST = [
+  'UNIVERSITAS SYIAH KUALA BANDA ACEH',
+  'UNIVERSITAS ISLAM NEGERI  AR-RANIRY BANDA ACEH',
+  'UNIVERSITAS MALIKUSSALEH LHOKSUMAWE',
+  'UNIVERSITAS ISLAM NEGERI SULTANAH NAHRASIYAH LHOKSUMAWE',
+  'POLITEKNIK NEGERI LHOKSUMAWE',
+  'UNIVERSITAS SAMUDERA LANGSA',
+  'INSTITUT AGAMA ISLAM NEGERI ZAWIYAH COT KALA LANGSA',
+  'INSTITUT AGAMA ISLAM JAMAIYAH MAHMUDIYAH TANJUNG PURA',
+  'SEKOLAH TINGGI KEGURUAN DAN ILMU PENDIDIKAN AL-MAKSUM STABAT',
+  'UNIVERSITAS PUTRA ABADI LANGKAT',
+  'AKEDEMI KEBIDANAN PEMKAB LANGKAT',
+  'INSTITUT AGAMA ISLAM SYEKH ABDUL HALIM BINJAI',
+  'SEKOLAH TINGGI AGAMA ISLAM AL-WASHLIYAH BINJAI',
+  'SEKOLAH TINGGI KEGURUAN DAN ILMU PENDIDIKAN BUDIDAYA BINJAI',
+  'UNIVERSITAS SUMATERA UTARA',
+  'UNIVERSITAS ISLAM NEGERI SUMATERA UTARA',
+  'UNIVERSITAS NEGERI MEDAN',
+  'POLITEKNIK NEGERI MEDAN',
+  'UNIVERSITAS PEMBANGUNAN PANCA BUDI MEDAN',
+  'UNIVERSITAS MUHAMMADIYAH SUMATERA UTARA',
+  'UNIVERSITAS ISLAM SUMATERA UTARA',
+  'UNIVERSITAS MEDAN AREA',
+  'UNIVERSITAS MUSLIM NUSANTARA',
+  'UNIVERSITAS PRIMA INDONESIA',
+  'UNIVERSITAS DEZTRON INDONESIA',
+  'UNIVERSITAS NAHDHATUL ULAMA SUMATERA UTARA',
+  'UNIVERSITAS NEGERI PADANG',
+  'UNIVERSITAS ANDALAS SUMATERA BARAT',
+  'UNIVERSITAS ISLAM NEGERI IMAM BONJOL PADANG',
+  'UNIVERSITAS JAMBI',
+  'UNIVERSITAS SRIWIJAYA',
+  'UNIVERSITAS ISLAM NEGERI RADEN INTAN PALEMBANG',
+  'UNIVERSITAS NEGERI RIAU',
+  'UNIVERSITAS ISLAM NEGERI SULTAN SYARIF KASIM RIAU',
+  'UNIVERSITAS NEGERI BENGKULU',
+  'UNIVERSITAS NEGERI LAMPUNG',
+  'INSTITUT TEKNOLOGI SUMATERA',
+  'UNIVERSITAS INDONESIA',
+  'UNIVERSITAS ISLAM NEGERI SYARIF HIDAYATULLAH JAKARTA',
+  'UNVERSITAS NEGERI JAKARTA',
+  'IPB UNIVERSITY',
+  'UNIVERSITAS PADJAJARAN',
+  'UNIVERSITAS ISLAM NEGERI SUNAN GUNUNG DJATI BANDUNG',
+  'UNIVERSITAS PENDIDIKAN INDONESIA',
+  'INSTITUT TEKNOLOGI BANDUNG',
+  'UNIVERSITAS GAJAHMADA',
+  'UNIVERSITAS ISLAM NEGERI SUNAN KALIJAGA YOGYAKARTA',
+  'UNIVERSITAS DIPONOGORO',
+  'UNIVERSITAS ISLAM NEGERI WALISONGO SEMARANG',
+  'UNIVERSITAS NEGERI SEMARANG',
+  'UNIVERSITAS AIRLANGGA SURABAYA',
+  'UNIVERSITAS ISLAM NEGERI SUNAN AMPEL SURABAYA',
+  'UNIVERSITAS BARAWIJAYA MALANG',
+  'UNIVERSITAS ISLAM NEGERI MAULANA MALIK IBRAHIM MALANG',
+  'UNIVERSITAS UDAYANA',
+  'UNIVERSITAS MATARAM',
+  'UNIVERSITAS LAMBUNG MANGKURANG BANJARMASIN'
+];
 
 function RegisterForm({ onSwitchTab }) {
   const [form, setForm] = useState(emptyForm);
@@ -262,7 +322,7 @@ function RegisterForm({ onSwitchTab }) {
     }
     setLoading(true);
     try {
-      await api.post('/members', { full_name: form.full_name, email: form.email, phone: form.phone, region: form.region, job_title: form.job_title, password: form.password, confirm_password: form.confirm_password });
+      await api.post('/members', { full_name: form.full_name, email: form.email, phone: form.phone, region: form.region, job_title: form.job_title, campus: form.campus, password: form.password, confirm_password: form.confirm_password });
       setSuccess(true);
     } catch (err) {
       const msg = err?.response?.data?.message || (err?.message === 'Network Error' ? 'Tidak dapat terhubung ke server.' : null) || 'Pendaftaran gagal. Silakan coba lagi.';
@@ -280,7 +340,7 @@ function RegisterForm({ onSwitchTab }) {
             initial={{ opacity: 0, y: 0, x: 0, scale: 0 }}
             animate={{ opacity: [0, 1, 0], y: [-20, -80 - i * 12], x: [(i % 2 === 0 ? 1 : -1) * i * 12, (i % 2 === 0 ? 1 : -1) * i * 28], scale: [0, 1, 0.5] }}
             transition={{ delay: 0.15 + i * 0.08, duration: 1.2 }}
-            style={{ position: 'absolute', top: '30%', left: '50%', width: '8px', height: '8px', borderRadius: '50%', background: ['#10B981','#047857','#34D399','#6EE7B7','#A7F3D0','#059669'][i], pointerEvents: 'none' }}
+            style={{ position: 'absolute', top: '30%', left: '50%', width: '8px', height: '8px', borderRadius: '50%', background: ['#10B981', '#047857', '#34D399', '#6EE7B7', '#A7F3D0', '#059669'][i], pointerEvents: 'none' }}
           />
         ))}
         <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.1 }}
@@ -381,23 +441,19 @@ function RegisterForm({ onSwitchTab }) {
             onFocus={() => setFocused('job_title')} onBlur={() => setFocused('')}
             style={{ width: '100%', padding: '12px 16px', border: `1px solid ${focused === 'job_title' ? 'var(--primary)' : '#D1D5DB'}`, borderRadius: '8px', fontSize: '14px', fontFamily: 'inherit', background: '#fff', color: form.job_title ? 'var(--text-main)' : '#9ca3af', cursor: 'pointer', transition: 'border-color 0.2s, box-shadow 0.2s', boxShadow: focused === 'job_title' ? '0 0 0 3px rgba(16,185,129,0.15)' : undefined }}>
             <option value="">— Pilih Jabatan —</option>
-            <optgroup label="━━ Dewan Pengurus — Pimpinan Inti">
+            <optgroup label="━━ Dewan Pengurus Besar">
               <option value="ketua umum">Ketua Umum</option>
               <option value="sekretaris jendral">Sekretaris Jendral</option>
               <option value="bendahara umum">Bendahara Umum</option>
               <option value="ketua harian">Ketua Harian</option>
-            </optgroup>
-            <optgroup label="━━ Dewan Pengurus — Wakil Ketua">
-              {['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].map(n => (
+              {['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].map(n => (
                 <option key={n} value={`wakil ketua ${n.toLowerCase()}`}>Wakil Ketua {n}</option>
               ))}
-            </optgroup>
-            <optgroup label="━━ Dewan Pengurus — Sekretariat & Bendahara">
               <option value="wakil sekretaris i">Wakil Sekretaris I</option>
               <option value="wakil sekretaris ii">Wakil Sekretaris II</option>
               <option value="wakil bendahara">Wakil Bendahara</option>
             </optgroup>
-            <optgroup label="━━ Dewan Pengurus — Departemen">
+            <optgroup label="━━ Pengurus Besar Departemen">
               <option value="ketua departemen pendidikan">Ketua Dept. Pendidikan</option>
               <option value="ketua departemen olahraga dan kesenian">Ketua Dept. Olahraga dan Kesenian</option>
               <option value="ketua departemen ketenagakerjaan">Ketua Dept. Ketenagakerjaan</option>
@@ -418,6 +474,7 @@ function RegisterForm({ onSwitchTab }) {
               <option value="ketua departemen digitalisasi">Ketua Dept. Digitalisasi</option>
               <option value="ketua departemen pemberdayaan perempuan">Ketua Dept. Pemberdayaan Perempuan</option>
               <option value="ketua departemen perlindungan perempuan dan anak">Ketua Dept. Perlindungan Perempuan dan Anak</option>
+              <option value="anggota departemen">Anggota Departemen</option>
             </optgroup>
             <optgroup label="━━ Dewan Pembina">
               <option value="ketua dewan pembina">Ketua Dewan Pembina</option>
@@ -437,18 +494,39 @@ function RegisterForm({ onSwitchTab }) {
               <option value="sekretaris dewan pertimbangan">Sekretaris Dewan Pertimbangan</option>
               <option value="anggota dewan pertimbangan">Anggota Dewan Pertimbangan</option>
             </optgroup>
+            <optgroup label="━━ Dewan Pengurus Komisariat">
+              <option value="ketua komisariat">Ketua Komisariat</option>
+              <option value="Wakil Ketua Komisariat">Wakil Ketua Komisariat</option>
+              <option value="sekretaris komisariat">Sekretaris Komisariat</option>
+              <option value="wakil sekretaris komisariat">Wakil Sekretaris Komisariat</option>
+              <option value="bendahara komisariat">Bendahara Komisariat</option>
+              <option value="wakil bendahara">Wakil Bendahara Komisariat</option>
+            </optgroup>
             <optgroup label="━━ Anggota Umum">
               <option value="anggota">Anggota Umum</option>
             </optgroup>
           </select>
         </motion.div>
 
+        {/* Asal Kampus */}
+        <motion.div custom={4} variants={fieldVariants} initial="initial" animate="animate" className="form-group">
+          <label htmlFor="r-campus"><span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><FiBook size={13} /> Asal Kampus</span></label>
+          <select id="r-campus" name="campus" value={form.campus} onChange={handleChange}
+            onFocus={() => setFocused('campus')} onBlur={() => setFocused('')}
+            style={{ width: '100%', padding: '12px 16px', border: `1px solid ${focused === 'campus' ? 'var(--primary)' : '#D1D5DB'}`, borderRadius: '8px', fontSize: '14px', fontFamily: 'inherit', background: '#fff', color: form.campus ? 'var(--text-main)' : '#9ca3af', cursor: 'pointer', transition: 'border-color 0.2s, box-shadow 0.2s', boxShadow: focused === 'campus' ? '0 0 0 3px rgba(16,185,129,0.15)' : undefined }}>
+            <option value="">— Pilih Asal Kampus —</option>
+            {CAMPUS_LIST.map((campus) => (
+              <option key={campus} value={campus}>{campus}</option>
+            ))}
+          </select>
+        </motion.div>
+
         {/* Divider */}
-        <motion.div custom={4} variants={fieldVariants} initial="initial" animate="animate"
+        <motion.div custom={5} variants={fieldVariants} initial="initial" animate="animate"
           style={{ borderTop: '1px solid #e5e7eb', margin: '4px 0 16px' }} />
 
         {/* Password */}
-        <motion.div custom={5} variants={fieldVariants} initial="initial" animate="animate" className="form-group">
+        <motion.div custom={6} variants={fieldVariants} initial="initial" animate="animate" className="form-group">
           <label htmlFor="r-password"><span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><FiLock size={13} /> Password <span style={{ color: '#ef4444' }}>*</span></span></label>
           <div style={{ position: 'relative' }}>
             <input id="r-password" name="password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={handleChange}
@@ -461,7 +539,7 @@ function RegisterForm({ onSwitchTab }) {
         </motion.div>
 
         {/* Konfirmasi Password */}
-        <motion.div custom={6} variants={fieldVariants} initial="initial" animate="animate" className="form-group">
+        <motion.div custom={7} variants={fieldVariants} initial="initial" animate="animate" className="form-group">
           <label htmlFor="r-confirm_password"><span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><FiLock size={13} /> Konfirmasi Password <span style={{ color: '#ef4444' }}>*</span></span></label>
           <div style={{ position: 'relative' }}>
             <input id="r-confirm_password" name="confirm_password" type={showConfirm ? 'text' : 'password'} value={form.confirm_password} onChange={handleChange}
@@ -480,7 +558,7 @@ function RegisterForm({ onSwitchTab }) {
         </motion.div>
 
         {/* Submit */}
-        <motion.div custom={7} variants={fieldVariants} initial="initial" animate="animate">
+        <motion.div custom={8} variants={fieldVariants} initial="initial" animate="animate">
           <motion.button className="btn" type="submit" disabled={loading}
             whileHover={!loading ? { scale: 1.02, boxShadow: '0 8px 25px rgba(16,185,129,0.45)' } : {}}
             whileTap={!loading ? { scale: 0.97 } : {}}

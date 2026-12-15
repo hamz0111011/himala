@@ -225,8 +225,16 @@ export default function NewsManage() {
               <td>{item.category}</td>
               <td>{new Date(item.published_at).toLocaleDateString('id-ID')}</td>
               <td>
-                <button className="btn secondary" onClick={() => openEdit(item)}>Edit</button>{' '}
-                <button className="btn danger" onClick={() => setDeleteTarget({ id: item.id, title: item.title })}>Hapus</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button className="btn secondary" onClick={() => openEdit(item)} style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '20px' }}>Edit</button>
+                  <button
+                    className="btn danger"
+                    onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
+                    style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '20px' }}
+                  >
+                    Hapus
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

@@ -91,7 +91,7 @@ export default function MemberCard({ profile, orgName = 'Organisasi', orgTagline
             overflow: 'hidden', flexShrink: 0,
             background: 'rgba(255,255,255,0.2)',
           }}>
-            <img src="/logo-himala.png" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            <img src="/himala.png" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{
@@ -160,6 +160,11 @@ export default function MemberCard({ profile, orgName = 'Organisasi', orgTagline
               {profile.region && (
                 <div style={{ fontSize: '8px', color: 'rgba(255,255,255,0.8)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <span>📍</span> {profile.region}
+                </div>
+              )}
+              {profile.campus && (
+                <div style={{ fontSize: '8px', color: 'rgba(255,255,255,0.8)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span>🎓</span> {profile.campus}
                 </div>
               )}
               {profile.period_year && (
