@@ -1,49 +1,23 @@
 export const dynamic = 'force-dynamic';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import pool from '@/lib/db';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { memberLoginSchema, validateWithZod } from '@/lib/validation';
+import { loginMember, ServiceError } from '@/services/auth.service';
 
 export async function POST(request) {
+  const rl = checkRateLimit(request, { prefix: 'member-login', limit: 10, windowMs: 15 * 60 * 1000 });
+  if (rl.limited) return rateLimitResponse(rl.retryAfterSec);
+
   try {
-    const { email, password } = await request.json();
+    const body = await request.json();
+    const { data, errorResponse } = validateWithZod(memberLoginSchema, body);
+    if (errorResponse) return errorResponse;
 
-    if (!email || !password) {
-      return Response.json({ message: 'Email dan password wajib diisi.' }, { status: 400 });
-    }
-
-    const result = await pool.query('SELECT * FROM members WHERE email = $1', [email]);
-    const member = result.rows[0];
-
-    if (!member) {
-      return Response.json({ message: 'Email atau password salah.' }, { status: 401 });
-    }
-
-    if (member.status !== 'aktif') {
-      return Response.json({ message: 'Akun Anda tidak aktif. Silakan hubungi admin.' }, { status: 403 });
-    }
-
-    const valid = await bcrypt.compare(password, member.password_hash);
-    if (!valid) {
-      return Response.json({ message: 'Email atau password salah.' }, { status: 401 });
-    }
-
-    const token = jwt.sign(
-      { id: member.id, email: member.email, role: 'member' },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
-    );
-
-    return Response.json({
-      token,
-      member: {
-        id: member.id,
-        full_name: member.full_name,
-        email: member.email,
-        job_title: member.job_title,
-        photo_url: member.photo_url,
-      },
-    });
+    const result = await loginMember(data.email, data.password);
+    return Response.json(result);
   } catch (err) {
+    if (err instanceof ServiceError) {
+      return Response.json({ message: err.message }, { status: err.status });
+    }
     console.error(err);
     return Response.json({ message: 'Terjadi kesalahan pada server.' }, { status: 500 });
   }

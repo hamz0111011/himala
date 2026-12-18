@@ -1,15 +1,13 @@
 export const dynamic = 'force-dynamic';
-import pool from '@/lib/db';
 import { verifyAdmin, forbidden } from '@/lib/auth';
+import { settingsUpdateSchema, validateWithZod } from '@/lib/validation';
+import { getAllSettings, updateSettings } from '@/services/settings.service';
+import { logAdminActivity } from '@/services/audit.service';
 
 // GET /api/settings (publik)
 export async function GET() {
   try {
-    const result = await pool.query('SELECT key, value FROM settings');
-    const settings = {};
-    result.rows.forEach(row => {
-      settings[row.key] = row.value;
-    });
+    const settings = await getAllSettings();
     return Response.json(settings);
   } catch (err) {
     console.error(err);
@@ -22,25 +20,22 @@ export async function PUT(request) {
   const admin = verifyAdmin(request);
   if (!admin) return forbidden('Akses ditolak, hanya untuk admin.');
 
-  const client = await pool.connect();
   try {
-    const settings = await request.json();
-    await client.query('BEGIN');
+    const body = await request.json();
+    const { data: settings, errorResponse } = validateWithZod(settingsUpdateSchema, body);
+    if (errorResponse) return errorResponse;
 
-    for (const [key, value] of Object.entries(settings)) {
-      await client.query(
-        'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value',
-        [key, value]
-      );
-    }
-
-    await client.query('COMMIT');
-    return Response.json({ message: 'Pengaturan berhasil diperbarui.' });
+    const result = await updateSettings(settings);
+    await logAdminActivity({
+      adminId: admin.id,
+      adminUsername: admin.username,
+      action: 'UPDATE_SETTINGS',
+      targetType: 'settings',
+      details: `Memperbarui ${Object.keys(settings).length} pengaturan`,
+    });
+    return Response.json(result);
   } catch (err) {
-    await client.query('ROLLBACK');
     console.error(err);
     return Response.json({ message: 'Gagal memperbarui pengaturan.' }, { status: 500 });
-  } finally {
-    client.release();
   }
 }

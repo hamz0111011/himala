@@ -5,12 +5,15 @@ import jwt from 'jsonwebtoken';
  * @returns {object} payload jika valid, atau null
  */
 export function verifyAdmin(request) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
+
   const header = request.headers.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, secret);
     if (payload.role !== 'admin') return null;
     return payload;
   } catch {
@@ -23,12 +26,15 @@ export function verifyAdmin(request) {
  * @returns {object} payload jika valid, atau null
  */
 export function verifyMember(request) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
+
   const header = request.headers.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, secret);
     if (payload.role !== 'member') return null;
     return payload;
   } catch {
@@ -43,12 +49,15 @@ export function verifyMember(request) {
  * @returns {{ role: 'admin'|'member', id, name } | null}
  */
 export async function verifyNewsManager(request, pool) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
+
   const header = request.headers.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, secret);
 
     if (payload.role === 'admin') {
       // Query DB untuk mendapatkan nama lengkap admin

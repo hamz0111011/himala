@@ -10,6 +10,7 @@ const TABS = [
   { id: 'tentang', label: 'Tentang Kami' },
   { id: 'kontak', label: 'Informasi Kontak' },
   { id: 'umum', label: 'Umum' },
+  { id: 'keamanan', label: 'Keamanan Akun' },
 ];
 
 const DEFAULT_SETTINGS = {
@@ -438,6 +439,10 @@ export default function Settings() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMessage, setPwMessage] = useState('');
+  const [pwError, setPwError] = useState('');
 
   useEffect(() => {
     api.get('/settings').then(res => {
@@ -469,6 +474,22 @@ export default function Settings() {
       setError(err.response?.data?.message || 'Gagal menyimpan pengaturan.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    setPwMessage('');
+    setPwError('');
+    setPwSaving(true);
+    try {
+      const res = await api.post('/admin/change-password', pwForm);
+      setPwMessage(res.data?.message || 'Password admin berhasil diperbarui.');
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err) {
+      setPwError(err.response?.data?.message || 'Gagal memperbarui password.');
+    } finally {
+      setPwSaving(false);
     }
   }
 
@@ -720,21 +741,71 @@ export default function Settings() {
             </div>
           )}
 
+          {/* ═══════════ KEAMANAN AKUN ═══════════ */}
+          {activeTab === 'keamanan' && (
+            <div>
+              <SectionHeader
+                title="Ubah Password Admin"
+                subtitle="Perbarui password akun admin secara berkala untuk menjaga keamanan sistem."
+              />
+              {pwMessage && (
+                <div className="alert success" style={{ marginBottom: 16 }}>
+                  {pwMessage}
+                </div>
+              )}
+              {pwError && (
+                <div className="alert error" style={{ marginBottom: 16 }}>
+                  {pwError}
+                </div>
+              )}
+              <InputField
+                label="Password Saat Ini"
+                type="password"
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
+              />
+              <InputField
+                label="Password Baru"
+                hint="Minimal 8 karakter."
+                type="password"
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm((prev) => ({ ...prev, newPassword: e.target.value }))}
+              />
+              <InputField
+                label="Konfirmasi Password Baru"
+                type="password"
+                value={pwForm.confirmPassword}
+                onChange={(e) => setPwForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+              />
+              <button
+                type="button"
+                className="btn"
+                disabled={pwSaving}
+                onClick={handleChangePassword}
+                style={{ opacity: pwSaving ? 0.7 : 1, minWidth: 180 }}
+              >
+                {pwSaving ? 'Menyimpan...' : 'Ubah Password'}
+              </button>
+            </div>
+          )}
+
         </div>
 
-        <div style={{ marginTop: 20 }}>
-          <button
-            className="btn"
-            type="submit"
-            disabled={saving}
-            style={{ opacity: saving ? 0.7 : 1, minWidth: 180 }}
-          >
-            {saving ? '⏳ Menyimpan...' : <FiSave />} Simpan Pengaturan
-          </button>
-          <small style={{ marginLeft: 12, color: '#9ca3af', fontSize: 12 }}>
-            Upload gambar carousel tersimpan otomatis. Tekan simpan untuk menyimpan teks.
-          </small>
-        </div>
+        {activeTab !== 'keamanan' && (
+          <div style={{ marginTop: 20 }}>
+            <button
+              className="btn"
+              type="submit"
+              disabled={saving}
+              style={{ opacity: saving ? 0.7 : 1, minWidth: 180 }}
+            >
+              {saving ? '⏳ Menyimpan...' : <FiSave />} Simpan Pengaturan
+            </button>
+            <small style={{ marginLeft: 12, color: '#9ca3af', fontSize: 12 }}>
+              Upload gambar carousel tersimpan otomatis. Tekan simpan untuk menyimpan teks.
+            </small>
+          </div>
+        )}
       </form>
     </div>
   );

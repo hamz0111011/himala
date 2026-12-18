@@ -1,16 +1,11 @@
 export const dynamic = 'force-dynamic';
-import pool from '@/lib/db';
+import { listPublicMembers } from '@/services/members.service';
 
 // GET /api/members/public — anggota aktif (publik)
 export async function GET() {
   try {
-    const result = await pool.query(
-      `SELECT id, full_name, photo_url, job_title, additional_info, region, period_year
-       FROM members
-       WHERE status = 'aktif'
-       ORDER BY created_at ASC`
-    );
-    return Response.json(result.rows);
+    const members = await listPublicMembers();
+    return Response.json(members);
   } catch (err) {
     console.error(err);
     return Response.json({ message: 'Gagal mengambil daftar anggota.' }, { status: 500 });

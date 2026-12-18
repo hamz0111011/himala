@@ -1,39 +1,23 @@
 export const dynamic = 'force-dynamic';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import pool from '@/lib/db';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
+import { adminLoginSchema, validateWithZod } from '@/lib/validation';
+import { loginAdmin, ServiceError } from '@/services/auth.service';
 
 export async function POST(request) {
+  const rl = checkRateLimit(request, { prefix: 'admin-login', limit: 10, windowMs: 15 * 60 * 1000 });
+  if (rl.limited) return rateLimitResponse(rl.retryAfterSec);
+
   try {
-    const { username, password } = await request.json();
+    const body = await request.json();
+    const { data, errorResponse } = validateWithZod(adminLoginSchema, body);
+    if (errorResponse) return errorResponse;
 
-    if (!username || !password) {
-      return Response.json({ message: 'Username dan password wajib diisi.' }, { status: 400 });
-    }
-
-    const result = await pool.query('SELECT * FROM admins WHERE username = $1', [username]);
-    const admin = result.rows[0];
-
-    if (!admin) {
-      return Response.json({ message: 'Username atau password salah.' }, { status: 401 });
-    }
-
-    const valid = await bcrypt.compare(password, admin.password_hash);
-    if (!valid) {
-      return Response.json({ message: 'Username atau password salah.' }, { status: 401 });
-    }
-
-    const token = jwt.sign(
-      { id: admin.id, username: admin.username, role: 'admin' },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
-    );
-
-    return Response.json({
-      token,
-      admin: { id: admin.id, username: admin.username, name: admin.name },
-    });
+    const result = await loginAdmin(data.username, data.password);
+    return Response.json(result);
   } catch (err) {
+    if (err instanceof ServiceError) {
+      return Response.json({ message: err.message }, { status: err.status });
+    }
     console.error(err);
     return Response.json({ message: 'Terjadi kesalahan pada server.' }, { status: 500 });
   }

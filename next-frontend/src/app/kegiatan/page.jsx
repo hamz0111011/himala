@@ -2,21 +2,26 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import api from '@/api/axios';
 import { FiCalendar, FiMapPin } from 'react-icons/fi';
 
 export default function EventList() {
   const [events, setEvents] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
-    api.get('/events')
-      .then(res => setEvents(res.data))
-      .catch(err => console.error(err));
-  }, []);
+    api.get(`/events?page=${page}&limit=9`)
+      .then((res) => {
+        setEvents(res.data.data || []);
+        setTotalPages(res.data.totalPages || 1);
+      })
+      .catch((err) => console.error(err));
+  }, [page]);
 
   function getImgUrl(url) {
-    if (!url) return 'https://via.placeholder.com/600x400?text=Event+Organisasi';
-    if (url.startsWith('http')) return url;
+    if (!url) return '/logo-himala.png';
     return url;
   }
 
@@ -45,7 +50,15 @@ export default function EventList() {
                 transition={{ delay: i * 0.1 }}
                 whileHover={{ y: -10 }}
               >
-                <img src={getImgUrl(event.image_url)} alt={event.title} />
+                <div style={{ position: 'relative', width: '100%', height: 200 }}>
+                  <Image
+                    src={getImgUrl(event.image_url)}
+                    alt={event.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
                 <div className="body">
                   <h3>{event.title}</h3>
                   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px', marginTop: '12px' }}>
@@ -64,6 +77,22 @@ export default function EventList() {
             ))
           )}
         </div>
+
+        {totalPages > 1 && (
+          <div style={{ marginTop: 28, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="btn secondary"
+                style={{ opacity: p === page ? 1 : 0.6 }}
+                onClick={() => setPage(p)}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

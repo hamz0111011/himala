@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FiMenu, FiX, FiGitPullRequest, FiHome, FiInfo, FiFileText, FiUser, FiShield, FiPhone, FiCalendar, FiChevronDown } from 'react-icons/fi';
+import { FiMenu, FiX, FiGitPullRequest, FiHome, FiInfo, FiFileText, FiUser, FiShield, FiPhone, FiCalendar, FiChevronDown, FiMapPin } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 
 export default function Navbar() {
@@ -208,6 +208,7 @@ export default function Navbar() {
 
               <li><Link href="/berita" onClick={closeMenu}><FiFileText /> Berita</Link></li>
               <li><Link href="/kegiatan" onClick={closeMenu}><FiCalendar /> Kegiatan</Link></li>
+              <li><Link href="/wilayah" onClick={closeMenu}><FiMapPin /> Wilayah</Link></li>
               <li><Link href="/kontak" onClick={closeMenu}><FiPhone /> Kontak</Link></li>
               <li>
                 {member ? (
