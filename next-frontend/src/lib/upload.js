@@ -37,13 +37,19 @@ export function validateImageFile(file, maxBytes = DEFAULT_MAX_SIZE_BYTES) {
 }
 
 function getSupabaseStorageConfig() {
-  const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
-  if (url && key) {
-    return { url, key, bucket };
+  const rawUrl = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const bucket = (process.env.SUPABASE_STORAGE_BUCKET || 'uploads').trim();
+  if (!rawUrl || !key) return null;
+
+  let origin;
+  try {
+    origin = new URL(rawUrl).origin;
+  } catch {
+    throw new ServiceError('Konfigurasi SUPABASE_URL tidak valid. Gunakan format https://<project-ref>.supabase.co', 500);
   }
-  return null;
+
+  return { url: origin, key, bucket };
 }
 
 /**
