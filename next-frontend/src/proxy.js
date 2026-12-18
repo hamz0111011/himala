@@ -1,11 +1,23 @@
 import { NextResponse } from 'next/server';
 import { getAllowedOrigins, isProd } from '@/lib/config';
 
+function getRequestOrigin(request) {
+  const forwardedHost = request.headers.get('x-forwarded-host');
+  const host = forwardedHost || request.headers.get('host');
+  if (!host) return request.nextUrl.origin;
+
+  const forwardedProto = request.headers.get('x-forwarded-proto');
+  const proto = forwardedProto
+    ? forwardedProto.split(',')[0].trim()
+    : request.nextUrl.protocol.replace(':', '') || 'https';
+
+  return `${proto}://${host}`;
+}
+
 export function proxy(request) {
   const origin = request.headers.get('origin');
-  const allowedOrigins = getAllowedOrigins();
 
-  // Request same-origin (tanpa header Origin) atau server-to-server diizinkan langsung
+  // Request tanpa header Origin (server-to-server / curl / GET same-origin)
   if (!origin) {
     if (request.method === 'OPTIONS') {
       return new NextResponse(null, { status: 204 });
@@ -13,7 +25,16 @@ export function proxy(request) {
     return NextResponse.next();
   }
 
-  const isAllowed = allowedOrigins.includes(origin) || (!isProd && origin.startsWith('http://localhost:'));
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const currentOrigin = getRequestOrigin(request);
+  const isSameOrigin =
+    normalizedOrigin === currentOrigin || normalizedOrigin === request.nextUrl.origin;
+
+  const allowedOrigins = getAllowedOrigins();
+  const isAllowed =
+    isSameOrigin ||
+    allowedOrigins.includes(normalizedOrigin) ||
+    (!isProd && normalizedOrigin.startsWith('http://localhost:'));
 
   if (!isAllowed) {
     return NextResponse.json(
